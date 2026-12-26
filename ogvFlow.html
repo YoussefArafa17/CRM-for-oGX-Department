@@ -1,0 +1,130 @@
+<!-- ogvFlow.html -->
+<div id="ogv-flow-container" style="padding: 20px; font-family: Arial, sans-serif; background: #1e1e1e; color: #ffffff;">
+  <h2 style="color: #f85a40;">AIESEC oGV Flow Guide</h2>
+  
+  <div id="loadingMessage" style="display: none;">Loading latest scripts from Database...</div>
+  
+  <div id="flowContent" style="display: flex; gap: 20px;">
+    
+    <!-- Left Column: Call Scripts -->
+    <div style="flex: 1; background: #2c2c2c; padding: 15px; border-radius: 8px;">
+      <h3 style="background: #f85a40; color: white; padding: 5px; text-align: center;">Cold Call (old SUs)</h3>
+      <pre id="coldCallText" style="white-space: pre-wrap; font-family: inherit;"></pre>
+      
+      <h3 style="background: #f85a40; color: white; padding: 5px; text-align: center; margin-top: 20px;">Hot / warm call (New SUs)</h3>
+      <pre id="hotCallText" style="white-space: pre-wrap; font-family: inherit; color: #6dbcfb;"></pre>
+    </div>
+
+    <!-- Middle Column: Tips -->
+    <div style="flex: 1; background: #2c2c2c; padding: 15px; border-radius: 8px;">
+      <h3 style="background: #f85a40; color: white; padding: 5px; text-align: center;">Before the Call</h3>
+      <pre id="beforeCallText" style="white-space: pre-wrap; font-family: inherit;"></pre>
+      
+      <h3 style="background: #f85a40; color: white; padding: 5px; text-align: center; margin-top: 20px;">Golden Rules</h3>
+      <pre id="goldenRulesText" style="white-space: pre-wrap; font-family: inherit; color: #69f0ae;"></pre>
+    </div>
+
+    <!-- Right Column: Templates -->
+    <div style="flex: 1; background: #2c2c2c; padding: 15px; border-radius: 8px;">
+      <h3 style="background: #f85a40; color: white; padding: 5px; text-align: center;">Message Templates</h3>
+      
+      <label style="font-weight: bold;">If EP doesn't respond:</label>
+      <textarea id="tempNoRes" rows="7" style="width: 100%; margin-bottom: 5px; background: #fff; color: #000;" readonly></textarea>
+      <button onclick="copyText('tempNoRes')" style="margin-bottom: 15px; cursor: pointer;">📋 Copy to WhatsApp</button>
+      
+      <label style="font-weight: bold;">WhatsApp Message After Call:</label>
+      <textarea id="tempAfter" rows="10" style="width: 100%; margin-bottom: 5px; background: #fff; color: #000;" readonly></textarea>
+      <button onclick="copyText('tempAfter')" style="cursor: pointer;">📋 Copy to WhatsApp</button>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  // Data retrieved directly from "Untitled spreadsheet_2.xlsx"
+  const sheetData = {
+    coldCall: `-hi .... maaya? Ana .... mn AIESEC  ,ENTA Kont 3amel SU enk tsafer ?
+-hd kan bytabe3 maak ?l
+-Law ah > bnakhod feedback w n7awel within el call nkn3o w t7sso en albk 3leh w u help him msh bt sale
+-law la bn3rf mno el kolya bta3to w el gam3a w el major w why he want to travel 3shan t3rf tbe3lo anhy project mnhom , 
+-b3deen bn2olo el process flow which is he apply for opportunity u send it with date u aligned in which he wants to travel in and give deadline 2 days , u will call him the day after to follow up ,
+-once he applied they contact him for interview , then wait for the result , once he is accepted we signed contract within 48 hours maximum`,
+
+    hotCall: `Hello X
+Yes
+This is X From AIESEC, You signed up on our website to travel with us, So what do you know about AIESEC?
+Based on the Answer,
+If yes, I know for example I traveled before skip this
+if no, I don't know
+Okay, I will Explain AIESEC to you prefly so AIESEC is an International organization you will travel in a project called Global Volunteer the duration is 6 weeks and you will volunteer in a projects related to the SDGs which is Sustainable Development Goals with the United Nations. To develop yourself and the society in the project you will choose
+To understand the customer interests
+Can you tell me how you reached AIESEC?
+Why do you want to travel? how old are you?
+Your study, university?
+What will prevent you from traveling with us?
+Don’t offer more than one project in the country and don’t offer more than two countries.
+We have projects like X&Y in Countries X&Y.
+He Chooses X project and country and the date.
+Cool, what to do next is I will send you the project on WhatsApp to check it.`,
+
+    beforeCall: `-Understand the job description & opportunity timeline
+-Confirm your slot share & requirements with your IR
+-Know the working hours, activities, and EP background (e.g., gender, EP experience) from IR 
+-Understand all projects and the IRs providing`,
+
+    goldenRules: `✅Confirm EP’s identity (Name, Major, Campus, Age)
+✅Understand their travel interest and obstacles
+✅Set a follow-up date (if needed)
+✅Keep the call under 10 minutes
+✅Clearly explain the full process (Interview, Contract, Preparations)
+✅Choose the right project, country, and date
+✅ Listen more than you talk.
+✅ Be confident and credible.
+✅ Don’t overpromise—set clear expectations.
+✅Don’t oversell: max 2 projects & 2 countries
+✅ Keep the call under 10 minutes.
+✅ Use positive energy and a structured flow
+✅Limit to 3 calls per EP`,
+
+    templateNoResponse: `Hello, This is (Your Name) from *AIESEC Egypt* 💙
+
+
+You signed up with AIESEC form
+so could you tell me if you still
+interested about travelling with
+AIESEC`,
+
+    templateAfterCall: `Hello (EP Name) 
+This (Your Name) From AIESEC (That ended the call with you | Team Leader or give yourself management role)
+This is the Opportuinty we talked about 
+[https://aiesec.org/opportunity/global-volunteer/1334265]
+Job Description: Mobile developer 
+Location : Tunis, Tunisia
+Duration : [4 weeks] Flexible slots (if not flexible mention start date and end date)
+Project fees : TND 300 Tunisian Dinars
+Deadline of Application : [Give him deadline less than 4 days]`
+  };
+
+  // Populate data when window loads
+  window.onload = function() {
+    populateData(sheetData);
+  };
+
+  function populateData(data) {
+    // Inject the spreadsheet data into the HTML elements
+    document.getElementById('coldCallText').innerText = data.coldCall;
+    document.getElementById('hotCallText').innerText = data.hotCall;
+    document.getElementById('beforeCallText').innerText = data.beforeCall;
+    document.getElementById('goldenRulesText').innerText = data.goldenRules;
+    document.getElementById('tempNoRes').value = data.templateNoResponse;
+    document.getElementById('tempAfter').value = data.templateAfterCall;
+  }
+
+  function copyText(elementId) {
+    var copyText = document.getElementById(elementId);
+    copyText.select();
+    copyText.setSelectionRange(0, 99999); // For mobile devices
+    navigator.clipboard.writeText(copyText.value);
+    alert("Copied template to clipboard!");
+  }
+</script>
